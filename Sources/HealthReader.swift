@@ -71,12 +71,6 @@ final class HealthReader {
         await progress("Sonno e parametri notturni…")
         let from = first.addingTimeInterval(-8 * 3600)
         let sleepAll = try await categorySamples(.sleepAnalysis, from: from, to: now, watchOnly: true)
-        let hrAll = try await points(.heartRate, bpmUnit, from, now)
-        let sdnnAll = try await points(.heartRateVariabilitySDNN, .secondUnit(with: .milli), from, now)
-        let respAll = try await points(.respiratoryRate, bpmUnit, from, now)
-        let spo2All = try await points(.oxygenSaturation, .percent(), from, now)
-        let tempAll = try await points(.appleSleepingWristTemperature, .degreeCelsius(), from, now)
-        let breathAll = try await points(.appleSleepingBreathingDisturbances, .count(), from, now)
         let asleepRaw = Set(HKCategoryValueSleepAnalysis.allAsleepValues.map(\.rawValue))
 
         for i in records.indices {
@@ -101,6 +95,15 @@ final class HealthReader {
             records[i].set("sonno_rem_min", rem)
             records[i].set("sonno_sveglio_min", minutes(.awake))
             records[i].set("sonno_efficienza_pct", total / (e.timeIntervalSince(s) / 60) * 100)
+
+            // Parametri notturni letti solo per questa notte (con margine per temperatura e respiro).
+            let before = s.addingTimeInterval(-7200), after = e.addingTimeInterval(6 * 3600)
+            let hrAll = try await points(.heartRate, bpmUnit, s, e)
+            let sdnnAll = try await points(.heartRateVariabilitySDNN, .secondUnit(with: .milli), s, e)
+            let respAll = try await points(.respiratoryRate, bpmUnit, s, e)
+            let spo2All = try await points(.oxygenSaturation, .percent(), s, e)
+            let tempAll = try await points(.appleSleepingWristTemperature, .degreeCelsius(), before, after)
+            let breathAll = try await points(.appleSleepingBreathingDisturbances, .count(), before, after)
 
             let hr = hrAll.filter { $0.date >= s && $0.date <= e }.map(\.v)
             if hr.count >= 5 {
