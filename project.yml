@@ -1,0 +1,32 @@
+name: FormaPonte
+options:
+  bundleIdPrefix: it.formaponte
+  deploymentTarget:
+    iOS: "18.0"
+targets:
+  FormaPonte:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    scheme: {}
+    info:
+      path: Support/Info.plist
+      properties:
+        CFBundleDisplayName: Forma Ponte
+        CFBundleShortVersionString: "0.1"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSHealthShareUsageDescription: "Forma Ponte legge da Salute sonno, battiti, attività, allenamenti e parametri del corpo per calcolare VFC e indicatori di recupero ed esportarli nel tuo foglio."
+        NSHealthUpdateUsageDescription: "Forma Ponte non scrive dati in Salute."
+    entitlements:
+      path: Support/FormaPonte.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: it.formaponte.app
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
